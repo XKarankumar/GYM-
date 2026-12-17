@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KARAN Gym Planner</title>
+<meta name="claude:search" content="Seven day gym workout planner and tracker. Each day trains different muscle groups: chest, back, shoulders, biceps, triceps, legs and abs. Tick off sets, log weights and use a rest timer. Dark theme with lime accent. Progress is saved on the device.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Inter:wght@400;600&display=swap">
+<style>
+:root{--bg:#0a0a0a;--fg:#f5f5f7;--mute:#9a9aa0;--line:#26262a;--card:#141416;--lime:#C8F25A;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#fbfbfd;--fg:#111113;--mute:#6b6b72;--line:#dcdce0;--card:#f0f0f3;color-scheme:light}}
+:root[data-theme="light"]{--bg:#fbfbfd;--fg:#111113;--mute:#6b6b72;--line:#dcdce0;--card:#f0f0f3;color-scheme:light}
+:root[data-theme="dark"]{--bg:#0a0a0a;--fg:#f5f5f7;--mute:#9a9aa0;--line:#26262a;--card:#141416;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.w{max-width:640px;margin:0 auto;padding:20px 16px 140px}
+.top{display:flex;justify-content:space-between;align-items:center}
+.logo{font:800 24px 'Barlow Condensed',Impact,sans-serif;letter-spacing:.2em}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.tabs{display:flex;gap:8px;overflow-x:auto;margin:20px -16px;padding:0 16px}
+.tab{flex:0 0 auto;min-width:60px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;text-align:center;color:var(--mute)}
+.tab small{display:block;font-size:11px}.tab[aria-selected=true]{background:var(--lime);color:#0a0a0a;border-color:var(--lime);font-weight:600}
+h1{font:800 clamp(40px,10vw,56px)/.95 'Barlow Condensed',Impact,sans-serif;margin:8px 0 4px}
+.bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin:12px 0 20px}.bar i{display:block;height:100%;width:0;background:var(--lime);transition:width .4s}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px}
+.ex.ok{border-color:var(--lime)}
+.ex h2{font-size:17px;margin:0}.ex p{margin:2px 0 12px;color:var(--mute);font-size:14px}
+.sets{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.set{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);color:var(--mute);font-weight:600;transition:transform .15s}
+.set:active{transform:scale(.92)}.set.on{background:var(--lime);color:#0a0a0a;border-color:var(--lime)}
+.kg{width:84px;margin-left:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;color:var(--fg);font:inherit;min-height:44px}
+.dock{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+.dock div{max-width:640px;margin:0 auto;display:flex;gap:8px;align-items:center}
+.t{font:800 30px 'Barlow Condensed',sans-serif;min-width:70px}
+.r{flex:1;padding:12px;border:1px solid var(--line);border-radius:12px}.r:active{transform:scale(.96)}
+.reset{color:var(--mute);font-size:14px;text-decoration:underline;margin-top:8px}
+.note{color:var(--mute);font-size:13px;margin-top:20px}
+.mode{display:flex;gap:8px;margin:18px 0 0}.mode button{flex:1;padding:11px;border:1px solid var(--line);border-radius:12px;color:var(--mute)}.mode button[aria-pressed=true]{background:var(--fg);color:var(--bg);font-weight:600}
+.sec{margin:26px 0 0}.sec h2{font:800 28px 'Barlow Condensed',Impact,sans-serif;margin:0 0 10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);font-size:14px}
+.sec.db{border:1px solid var(--lime);border-radius:20px;padding:16px;background:var(--card);margin-top:20px}
+.db .chip{min-width:78px;text-align:center;font:800 24px 'Barlow Condensed',sans-serif;padding:10px 14px;background:var(--bg)}.db .chip small{font:12px Inter,sans-serif;color:var(--mute);margin-left:3px}
+.mode button{font-size:14px}
+.seg{display:flex;gap:8px;margin-top:18px}.seg button{flex:1;padding:12px;border:1px solid var(--line);border-radius:12px;color:var(--mute)}.seg button[aria-pressed=true]{background:var(--lime);color:#0a0a0a;border-color:var(--lime);font-weight:600}
+.gl{margin:0;padding-left:20px}.gl li{margin:6px 0}
+.add{display:flex;gap:8px;margin-bottom:12px}.add .kg{margin-left:0;flex:1;width:auto}
+.btn2{padding:12px 16px;border-radius:12px;background:var(--lime);color:#0a0a0a;font-weight:600}
+.bwr{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.bwr button{color:var(--mute);font-size:14px;text-decoration:underline}
+#gs{position:fixed;inset:0;z-index:40;background:var(--bg);overflow-y:auto;padding:env(safe-area-inset-top,0px) 16px env(safe-area-inset-bottom,0px)}
+.gin{max-width:640px;margin:0 auto;padding:20px 0;min-height:100%;display:flex;flex-direction:column}
+.gtop{display:flex;justify-content:space-between;color:var(--mute)}
+.gday{color:var(--mute);margin:8px 0 0}.gt{font:800 clamp(40px,11vw,60px)/1 'Barlow Condensed',Impact,sans-serif;margin:4px 0 8px}
+.gn{font-size:18px;margin:0 0 20px}.gwi{width:100%;margin:0 0 20px;font-size:20px}
+.gtm{font:800 96px 'Barlow Condensed',sans-serif;text-align:center;margin:20px 0}
+.gb{display:flex;gap:10px;margin-top:auto;padding-top:20px}.gb .btn2{flex:1;padding:18px;font-size:18px}
+.btn2.alt{background:none;color:var(--fg);border:1px solid var(--line)}.btn2:disabled{opacity:.4}
+.start{width:100%;padding:16px;font-size:18px;margin-bottom:16px}
+</style>
+</head>
+<body>
+<div class="w">
+<div class="top"><span class="logo">KARAN</span><button id="th" aria-label="Toggle light and dark mode" style="color:var(--mute)">Light</button></div>
+<div class="mode"><button id="m1" aria-pressed="true">Workout</button><button id="m2" aria-pressed="false">Gym equipment</button><button id="m3" aria-pressed="false">Weight goal</button></div>
+<div id="wo"><div class="tabs" id="tabs" role="tablist" aria-label="Days"></div>
+<h1 id="ttl"></h1><div id="sub" style="color:var(--mute)"></div>
+<div class="bar" aria-hidden="true"><i id="pb"></i></div>
+<button id="gst" class="btn2 start">Start workout, set by set</button><div id="list"></div>
+<button class="reset" id="rd">Reset this day</button> <button class="reset" id="rw">Reset full week</button>
+<p class="note">Weight kg mein likho. Set poora hone par number dabao. Pehle halke warm-up sets karo. Dard ho to ruk jao. Saath mein roz 7 se 8 ghante neend aur protein zaroori hai, warna rozana training se recovery nahi hoti.</p></div>
+<div id="eq" hidden></div><div id="gl" hidden></div><div id="gs" hidden></div>
+</div>
+<div class="dock"><div><span class="t" id="tm">0:00</span><button class="r" data-s="60">60s</button><button class="r" data-s="90">90s</button><button class="r" data-s="120">120s</button></div></div>
+<script>
+var D=[
+["Mon","Chest + Triceps",[["Bench Press",4,"8-10"],["Incline Dumbbell Press",3,"10"],["Cable Crossover",3,"12"],["Push-ups",2,"till failure"],["Triceps Pushdown",3,"12"],["Overhead Triceps Extension",3,"12"],["Dips",3,"10"]]],
+["Tue","Back + Biceps",[["Deadlift",4,"6"],["Lat Pulldown",4,"10"],["Barbell Row",3,"10"],["Seated Cable Row",3,"12"],["Barbell Curl",3,"10"],["Hammer Curl",3,"12"],["Incline Dumbbell Curl",2,"12"]]],
+["Wed","Shoulders + Abs",[["Overhead Press",4,"8"],["Lateral Raise",4,"15"],["Rear Delt Fly",3,"15"],["Front Raise",3,"12"],["Dumbbell Shrugs",3,"12"],["Plank",3,"45 sec"],["Hanging Leg Raise",3,"12"],["Cable Crunch",3,"15"]]],
+["Thu","Legs",[["Squat",4,"8"],["Leg Press",3,"12"],["Romanian Deadlift",3,"10"],["Leg Curl",3,"12"],["Leg Extension",3,"12"],["Calf Raise",4,"15"]]],
+["Fri","Chest + Back",[["Incline Bench Press",4,"8"],["Pull-ups",4,"max"],["Dumbbell Bench Press",3,"10"],["T-Bar or Dumbbell Row",3,"10"],["Cable Fly",3,"12"],["Face Pull",3,"15"]]],
+["Sat","Arms + Shoulders",[["Close-Grip Bench Press",3,"10"],["Preacher Curl",3,"10"],["Skull Crushers",3,"10"],["Cable Curl",3,"12"],["Arnold Press",3,"10"],["Lateral Raise",3,"15"],["Rope Pushdown",3,"12"]]],
+["Sun","Active Recovery + Core",[["Walk or light cardio",1,"30 min"],["Full body stretching",1,"15 min"],["Plank",3,"60 sec"],["Russian Twists",3,"20"],["Leg Raises",3,"15"]]]];
+var K='karan-gym-v1',S={d:{},w:{}},cur=(new Date().getDay()+6)%7;
+try{S=JSON.parse(localStorage.getItem(K))||S}catch(e){}
+function save(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
+var tabs=document.getElementById('tabs'),list=document.getElementById('list');
+function key(i,j){return D[i][0]+j}
+function render(){
+tabs.innerHTML='';D.forEach(function(d,i){var b=document.createElement('button');b.className='tab';b.setAttribute('role','tab');b.setAttribute('aria-selected',i===cur);b.innerHTML=d[0]+'<small>'+d[1].split(' ')[0]+'</small>';b.onclick=function(){cur=i;render()};tabs.appendChild(b)});
+var day=D[cur];document.getElementById('ttl').textContent=day[1];
+list.innerHTML='';var tot=0,dn=0;
+day[2].forEach(function(e,j){var k=key(cur,j),a=S.d[k]||[];var card=document.createElement('div');card.className='ex';
+var h='<h2>'+e[0]+'</h2><p>'+e[1]+' sets x '+e[2]+'</p><div class="sets">';
+for(var s=0;s<e[1];s++){tot++;if(a[s])dn++;h+='<button class="set'+(a[s]?' on':'')+'" data-j="'+j+'" data-s="'+s+'" aria-pressed="'+!!a[s]+'" aria-label="'+e[0]+' set '+(s+1)+'">'+(s+1)+'</button>'}
+h+='<input class="kg" type="number" inputmode="decimal" placeholder="kg" list="dbw" aria-label="'+e[0]+' weight in kg" value="'+(S.w[k]||'')+'" data-k="'+k+'"></div>';
+card.innerHTML=h;if(e[1]&&a.filter(Boolean).length===+e[1])card.classList.add('ok');list.appendChild(card)});
+document.getElementById('sub').textContent=dn+' of '+tot+' sets done';document.getElementById('pb').style.width=(tot?dn/tot*100:0)+'%'}
+list.onclick=function(e){var b=e.target.closest('.set');if(!b)return;var k=key(cur,b.dataset.j);S.d[k]=S.d[k]||[];S.d[k][b.dataset.s]=!S.d[k][b.dataset.s];save();render();if(S.d[k][b.dataset.s])timer(+(document.querySelector('.r.last')||{dataset:{s:90}}).dataset.s)};
+list.oninput=function(e){if(e.target.dataset.k){S.w[e.target.dataset.k]=e.target.value;save()}};
+document.getElementById('rd').onclick=function(){if(!confirm('Is din ka progress reset karein?'))return;D[cur][2].forEach(function(_,j){delete S.d[key(cur,j)]});save();render()};
+document.getElementById('rw').onclick=function(){if(!confirm('Poore hafte ka progress reset karein? Weights bache rahenge.'))return;S.d={};save();render()};
+var iv,tm=document.getElementById('tm');
+function timer(n){clearInterval(iv);var t=n;show(t);iv=setInterval(function(){t--;show(t);if(t<=0){clearInterval(iv);if(navigator.vibrate)navigator.vibrate([200,100,200])}},1000)}
+function show(t){t=Math.max(t,0);tm.textContent=Math.floor(t/60)+':'+('0'+t%60).slice(-2)}
+document.querySelectorAll('.r').forEach(function(b){b.onclick=function(){document.querySelectorAll('.r').forEach(function(x){x.classList.remove('last')});b.classList.add('last');timer(+b.dataset.s)}});
+var r=document.documentElement,th=document.getElementById('th');
+function setT(m){r.setAttribute('data-theme',m);th.textContent=m==='dark'?'Light':'Dark'}
+setT(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');
+th.onclick=function(){setT(r.getAttribute('data-theme')==='dark'?'light':'dark')};
+var DB=[2.5,5,7.5,10,12.5,15,17.5,20,25,30,35,40,50];
+var PL=[5,7.5,10,15,20,30,40,50];
+var EQ=[
+["Barbells",["Olympic barbell","EZ curl bar","Trap (hex) bar","Collars and clips","Fixed barbells"]],
+["Racks & Benches",["Power rack","Squat rack","Flat bench","Adjustable incline bench","Decline bench","Preacher curl bench","Dip station","Pull-up bar"]],
+["Machines",["Chest press machine","Pec deck","Shoulder press machine","Lat pulldown","Seated row","Leg press","Hack squat","Leg extension","Leg curl","Calf raise machine","Smith machine","Hip abduction and adduction","Ab crunch machine","Back extension bench"]],
+["Cable",["Cable crossover","Functional trainer","Rope attachment","V-bar","Straight bar","Lat bar","Ankle strap"]],
+["Cardio",["Treadmill","Exercise cycle","Elliptical","Rowing machine","Stair climber","Air bike"]],
+["Functional",["Kettlebells","Medicine ball","Battle ropes","Resistance bands","TRX straps","Plyo box","Swiss ball","Ab wheel","Skipping rope","Sandbag","Foam roller","Yoga mat"]],
+["Akhada",["Mugdar","Gada","Rope climbing","Dand-baithak","Kusti pit (mitti)"]],
+["Accessories & Facilities",["Lifting belt","Gloves","Lifting straps","Wrist wraps","Knee sleeves","Chalk","Mirrors","Lockers","Drinking water","Shower"]]];
+function eq(){var h='<section class="sec db"><h2>Dumbbells</h2><p style="color:var(--mute);margin:0 0 12px;font-size:14px">'+DB.length+' weights, kg mein</p><div class="chips">'+DB.map(function(w){return '<span class="chip">'+w+'<small>kg</small></span>'}).join('')+'</div></section>';
+h+='<section class="sec db"><h2>Plates</h2><p style="color:var(--mute);margin:0 0 12px;font-size:14px">'+PL.length+' weights, kg mein</p><div class="chips">'+PL.map(function(w){return '<span class="chip">'+w+'<small>kg</small></span>'}).join('')+'</div></section>';
+EQ.forEach(function(g){h+='<section class="sec"><h2>'+g[0]+'</h2><div class="chips">'+g[1].map(function(i){return '<span class="chip">'+i+'</span>'}).join('')+'</div></section>'});
+document.getElementById('eq').innerHTML=h;
+var dl=document.createElement('datalist');dl.id='dbw';dl.innerHTML=DB.map(function(w){return '<option value="'+w+'">'}).join('');document.body.appendChild(dl)}
+eq();
+var GL={loss:{rest:60,t:['Hafte mein 4 se 5 din weights, reps 12 se 15, set ke beech 45 se 60 second rest.','Weights ke baad 20 se 30 minute cardio (incline walk, cycle ya rowing).','Roz 8000 se 10000 kadam chalo.','Compound exercises (squat, deadlift, press, row) pehle karo, kyunki ye zyada calorie jalate hain.'],f:['Roz thodi calorie kam khao, lagbhag 300 se 500 kcal. Bhookha rehna zaroori nahi.','Protein roz 1.6 se 2.2 gram per kg body weight (dal, paneer, anda, chicken, curd).','Sabzi, salad aur paani zyada. Cold drink, mithai aur junk kam.'],p:'Hafte mein lagbhag 0.25 se 0.5 kg kam karna surakshit hai. Isse muscle bacha rehta hai.'},
+gain:{rest:120,t:['Bhaari compound lifts pe focus: squat, deadlift, bench press, row, overhead press.','Reps 6 se 10, set ke beech 90 se 120 second rest. Har hafte thoda weight ya reps badhao.','Cardio kam rakho, bas halki walk.','Har muscle ko hafte mein 2 baar train karo aur neend 7 se 9 ghante lo.'],f:['Roz thodi calorie zyada khao, lagbhag 250 se 500 kcal.','Protein roz 1.6 se 2.2 gram per kg body weight.','Roti, chawal, oats, aloo jaisa carbs aur ghee, nuts jaisa healthy fat. 4 se 5 baar khao.'],p:'Hafte mein lagbhag 0.25 se 0.5 kg badhna theek hai. Isse zyada tezi se badhne par fat zyada banta hai.'}};
+function ul(t,a){return '<section class="sec"><h2>'+t+'</h2><ul class="gl">'+a.map(function(x){return '<li>'+x+'</li>'}).join('')+'</ul></section>'}
+function setRest(s){document.querySelectorAll('.dock .r').forEach(function(x){x.classList.toggle('last',+x.dataset.s===s)})}
+function gl(){var g=S.g||'loss',o=GL[g],bw=S.bw||[];setRest(o.rest);
+var h='<div class="seg"><button data-g="loss" aria-pressed="'+(g==='loss')+'">Weight loss</button><button data-g="gain" aria-pressed="'+(g==='gain')+'">Weight gain</button></div>'+ul('Training',o.t)+ul('Khana',o.f)+ul('Speed',[o.p]);
+h+='<section class="sec"><h2>Body weight</h2><div class="add"><input id="bwi" class="kg" type="number" inputmode="decimal" step="0.1" placeholder="kg" aria-label="Body weight in kg"><button id="bwa" class="btn2">Add today</button></div>';
+if(bw.length){var d=(bw[bw.length-1].w-bw[0].w).toFixed(1);h+='<p>Start '+bw[0].w+' kg, ab '+bw[bw.length-1].w+' kg, badlaav '+(d>0?'+':'')+d+' kg</p>';for(var i=bw.length-1;i>=0;i--)h+='<div class="bwr"><span>'+bw[i].d+': '+bw[i].w+' kg</span><button data-i="'+i+'" aria-label="Delete entry">Delete</button></div>'}else h+='<p style="color:var(--mute)">Abhi koi entry nahi. Aaj ka weight likho.</p>';
+h+='<p class="note">Ye general guidance hai. Koi bimari ho ya dawai chal rahi ho to doctor ya dietitian se pooch lo.</p></section>';document.getElementById('gl').innerHTML=h}
+document.getElementById('gl').onclick=function(e){var b=e.target.closest('button');if(!b)return;
+if(b.dataset.g){S.g=b.dataset.g;save();gl()}
+else if(b.id==='bwa'){var v=parseFloat(document.getElementById('bwi').value);if(!(v>=20&&v<=300))return alert('20 se 300 kg ke beech weight likho.');S.bw=S.bw||[];S.bw.push({d:new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short'}),w:v});save();gl()}
+else if(b.dataset.i){S.bw.splice(+b.dataset.i,1);save();gl()}};
+var G={i:0,s:[],n:0,iv:0},gel=document.getElementById('gs');
+function gSteps(i){var s=[{t:'Warm-up',n:'5 se 10 minute: halki walk ya skipping, phir arm circles, shoulder rotations aur leg swings. Body garam karo.'}];
+D[i][2].forEach(function(e,j){if(j===0&&e[1]>1)s.push({t:e[0],n:'Warm-up set: bahut halka weight, 12 reps. Form pakdo.',wu:1});
+for(var k=0;k<e[1];k++)s.push({t:e[0],n:'Set '+(k+1)+' of '+e[1]+': '+(/^[\d-]+$/.test(e[2])?e[2]+' reps':e[2]),j:j,k:k,rest:1})});
+s.push({t:'Cool-down',n:'5 se 10 minute stretching. Jis muscle ko train kiya use stretch karo aur gehri saans lo.'});return s}
+function isDone(x){var a=S.d[key(G.i,x.j)];return !!(a&&a[x.k])}
+function gStart(){G.i=cur;G.s=gSteps(cur);G.n=0;var w=G.s.filter(function(x){return x.j!==undefined});
+if(w.some(isDone)){var f=G.s.findIndex(function(x){return x.j!==undefined&&!isDone(x)});G.n=f<0?G.s.length-1:f}
+gel.hidden=false;gShow()}
+function gShow(){clearInterval(G.iv);var st=G.s[G.n],tot=G.s.length;
+var h='<div class="gin"><div class="gtop"><span>Step '+(G.n+1)+' of '+tot+'</span><button id="gx">Exit</button></div><div class="bar"><i style="width:'+(G.n/(tot-1||1)*100)+'%"></i></div><p class="gday">'+D[G.i][1]+'</p><h2 class="gt">'+st.t+'</h2><p class="gn">'+st.n+'</p>';
+if(st.j!==undefined)h+='<input id="gw" class="kg gwi" type="number" inputmode="decimal" list="dbw" placeholder="kg" aria-label="Weight in kg" value="'+(S.w[key(G.i,st.j)]||'')+'">';
+h+='<div class="gb"><button id="gp" class="btn2 alt"'+(G.n?'':' disabled')+'>Back</button><button id="gd" class="btn2">'+(G.n===tot-1?'Finish':'Done')+'</button></div></div>';gel.innerHTML=h;gel.scrollTop=0}
+function gRest(sec,nx){clearInterval(G.iv);var t=sec;
+function draw(){gel.innerHTML='<div class="gin"><div class="gtop"><span>Rest</span><button id="gx">Exit</button></div><p class="gday">Agla</p><h2 class="gt">'+nx.t+'</h2><p class="gn">'+nx.n+'</p><div class="gtm" role="timer">'+Math.floor(t/60)+':'+('0'+t%60).slice(-2)+'</div><div class="gb"><button id="gsk" class="btn2">Skip rest</button></div></div>'}
+draw();G.iv=setInterval(function(){t--;if(t<=0){clearInterval(G.iv);if(navigator.vibrate)navigator.vibrate([200,100,200]);gShow();return}draw()},1000)}
+function gEnd(){clearInterval(G.iv);var d=0,t=0;D[G.i][2].forEach(function(e,j){var a=S.d[key(G.i,j)]||[];for(var s=0;s<e[1];s++){t++;if(a[s])d++}});
+gel.innerHTML='<div class="gin"><h2 class="gt">Workout poora</h2><p class="gn">'+d+' of '+t+' sets done. Paani piyo, 30 se 60 minute ke andar protein wala khana khao aur neend poori lo.</p><div class="gb"><button id="gx" class="btn2">Close</button></div></div>'}
+function gDone(){var st=G.s[G.n];
+if(st.j!==undefined){var k=key(G.i,st.j),w=document.getElementById('gw');if(w)S.w[k]=w.value;S.d[k]=S.d[k]||[];S.d[k][st.k]=true;save()}
+if(G.n>=G.s.length-1){gEnd();return}
+var nx=G.s[G.n+1];G.n++;
+if((st.rest||st.wu)&&nx.j!==undefined){gRest(st.wu?45:+(document.querySelector('.dock .r.last')||{dataset:{s:90}}).dataset.s,nx)}else gShow()}
+gel.onclick=function(e){var b=e.target.closest('button');if(!b)return;
+if(b.id==='gx'){clearInterval(G.iv);gel.hidden=true;render()}
+else if(b.id==='gd')gDone();
+else if(b.id==='gp'&&G.n>0){G.n--;gShow()}
+else if(b.id==='gsk'){clearInterval(G.iv);gShow()}};
+document.getElementById('gst').onclick=gStart;
+gl();
+function mode(n){['wo','eq','gl'].forEach(function(id,i){document.getElementById(id).hidden=i!==n;document.getElementById('m'+(i+1)).setAttribute('aria-pressed',i===n)})}
+[0,1,2].forEach(function(n){document.getElementById('m'+(n+1)).onclick=function(){mode(n)}});
+render();
+</script>
+</body>
+</html>
